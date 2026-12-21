@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de Visitas a Gerentes Bancários</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#102239; --bg:#eef2f8; --surface:#ffffff; --surface-2:#f5f8fc; --line:#dde4ef;
+  --text:#0f2036; --muted:#5a6b82; --accent:#1c4a85; --accent-ink:#ffffff; --accent-soft:#e1ebf8; --sky:#8db5ec;
+  --danger:#b3341f; --ok:#1d7a4a; --warn:#a56a00;
+  --shadow:0 1px 2px rgba(16,34,57,.05),0 8px 24px rgba(16,34,57,.07);
+  --shadow-lg:0 2px 4px rgba(16,34,57,.06),0 18px 40px rgba(16,34,57,.14);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#08121f; --surface:#0f2037; --surface-2:#142a45; --line:#25405e;
+  --text:#e8eef6; --muted:#9bb0c7; --accent:#8db5ec; --accent-ink:#0a1626; --accent-soft:#1c3a5e; --sky:#8db5ec;
+  --danger:#ff8f78; --ok:#5fd495; --warn:#f0bd5a;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.28);
+  --shadow-lg:0 2px 4px rgba(0,0,0,.4),0 18px 40px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.55 "Public Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Bricolage Grotesque","Public Sans",sans-serif;margin:0;letter-spacing:-.015em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* Cabeçalho */
+header.top{background:radial-gradient(900px 260px at 85% -40%,rgba(141,181,236,.28),transparent 70%),linear-gradient(135deg,#0b1a2e 0%,#102239 55%,#16325a 100%);border-bottom:3px solid var(--sky)}
+.top-in{max-width:1120px;margin:0 auto;padding:16px 24px 58px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:18px}
+.brand img{height:56px;width:auto;display:block;border-radius:6px}
+.brand>div{border-left:1px solid rgba(255,255,255,.2);padding-left:18px}
+header.top h1{color:#fff;font-size:24px;font-weight:700}
+.sub{color:#b4c4d8;margin:2px 0 0;font-size:14px}
+.hacts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#whoami{color:#dbe6f4;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);padding:6px 12px;border-radius:99px}
+#whoami:empty{display:none}
+header.top .btn{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3)}
+header.top .btn:hover{background:rgba(255,255,255,.18)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 64px}
+
+/* Botões */
+.btn{border:1px solid var(--line);background:var(--surface);padding:9px 16px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;transition:background .15s,transform .15s,box-shadow .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 4px 12px rgba(28,74,133,.28)}
+.btn.primary:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:8px}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent);border-color:var(--danger)}
+
+/* Indicadores */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:-36px 0 28px;position:relative}
+.stat{--c:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-lg);position:relative;overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.stat:nth-child(2){--c:#3a8fd9}.stat:nth-child(3){--c:var(--danger)}.stat:nth-child(4){--c:var(--ok)}
+.stat b{display:block;font:700 34px/1.1 "Bricolage Grotesque",sans-serif;color:var(--text)}
+.stat span{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+
+/* Abas */
+.tabs{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:22px;box-shadow:var(--shadow)}
+.tab{background:none;border:0;padding:9px 22px;cursor:pointer;font-weight:600;color:var(--muted);border-radius:10px;transition:background .15s,color .15s}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 10px rgba(28,74,133,.3)}
+
+/* Cartões e formulários */
+.grid{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+.card h2{font-size:19px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.card h2::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(var(--accent),var(--sky))}
+label{display:block;font-size:12px;font-weight:700;margin:16px 0 6px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input,select,textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);transition:border-color .15s,box-shadow .15s,background .15s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 4px var(--accent-soft)}
+textarea{resize:vertical;min-height:84px}
+.row{display:flex;gap:10px;margin-top:22px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 18px}
+.toolbar input{flex:1;min-width:170px}
+.toolbar select{width:auto;min-width:170px}
+
+/* Listas */
+.list{display:flex;flex-direction:column;gap:12px}
+.item{--bk:var(--accent);display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-left:5px solid var(--bk);border-radius:14px;background:var(--surface);transition:box-shadow .15s,transform .15s}
+.item:hover{box-shadow:var(--shadow);transform:translateY(-1px)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent);font:700 15px "Bricolage Grotesque",sans-serif}
+.info{flex:1;min-width:210px}
+.item .name{font-weight:700;font-size:15.5px}
+.item .meta{color:var(--muted);font-size:13px;margin-top:2px}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--line)}
+.badge{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:99px;margin-left:6px;vertical-align:1px;background:color-mix(in srgb,currentColor 13%,transparent)}
+.badge.agendada{color:var(--accent)}.badge.realizada{color:var(--ok)}.badge.cancelada{color:var(--muted)}.badge.atrasada{color:var(--danger)}
+.note{margin-top:8px;font-size:13.5px;background:var(--surface-2);border-radius:8px;padding:8px 12px;border:1px dashed var(--line)}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;border:1px dashed var(--line);border-radius:14px;background:var(--surface-2)}
+
+/* Diálogo, aviso e login */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text);padding:24px;max-width:400px;box-shadow:var(--shadow-lg)}
+dialog::backdrop{background:rgba(8,18,31,.6);backdrop-filter:blur(2px)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--brand);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:var(--shadow-lg);border:1px solid rgba(255,255,255,.15)}
+.toast.show{opacity:1}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 400px at 80% -10%,rgba(141,181,236,.3),transparent 70%),linear-gradient(160deg,#0b1a2e,#16325a)}
+.auth-box{width:100%;max-width:400px;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.auth-logo{background:var(--brand);padding:22px;text-align:center;border-bottom:3px solid var(--sky)}
+.auth-logo img{height:68px;border-radius:6px}
+#authForm,#recForm{border-radius:0;border:0;box-shadow:none;padding:26px}
+
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font-weight:600;font-size:13px;padding:14px 0 0;width:100%;text-align:center}
+.link:hover{text-decoration:underline}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.top-in{padding-bottom:52px}.brand>div{border:0;padding:0}.stat b{font-size:28px}.tab{padding:9px 14px}.item .acts{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="auth" id="auth" hidden>
+  <div class="auth-box">
+    <div class="auth-logo"><img id="authLogo" alt="Logotipo HKTC"></div>
+    <form class="card" id="authForm">
+      <h2 id="authTitle">Entrar</h2>
+      <p id="authHint" style="color:var(--muted);margin:-6px 0 4px">Acesse com seu e-mail e senha.</p>
+      <label for="aUser">E-mail</label>
+      <input id="aUser" type="email" required autocomplete="username">
+      <label for="aPass">Senha</label>
+      <input id="aPass" type="password" required autocomplete="current-password">
+      <p id="authErr" role="alert" style="color:var(--danger);min-height:20px;margin:10px 0 0"></p>
+      <div class="row" style="margin-top:6px"><button class="btn primary" style="width:100%" type="submit" id="authBtn">Entrar</button></div>
+      <button class="link" type="button" id="forgotBtn">Esqueci minha senha</button>
+    </form>
+    <form class="card" id="recForm" hidden>
+      <h2>Definir nova senha</h2>
+      <label for="rPass">Nova senha</label>
+      <input id="rPass" type="password" required minlength="6" autocomplete="new-password">
+      <p id="recErr" role="alert" style="color:var(--danger);min-height:20px;margin:10px 0 0"></p>
+      <div class="row" style="margin-top:6px">
+        <button class="btn primary" style="flex:1" type="submit">Salvar nova senha</button>
+        <button class="btn" type="button" id="recCancel" hidden>Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="app" hidden>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="Logotipo HKTC">
+      <div>
+        <h1>Gestão de Visitas</h1>
+        <p class="sub">Gerentes bancários, contatos e agenda de visitas.</p>
+      </div>
+    </div>
+    <div class="hacts">
+      <span id="whoami"></span>
+      <button class="btn" id="themeBtn" type="button" aria-label="Alternar modo claro e escuro">🌙 Modo escuro</button>
+      <button class="btn" id="pwBtn" type="button">Alterar senha</button>
+      <button class="btn" id="logoutBtn" type="button">Sair</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+
+  <section class="stats" id="stats"></section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-gerentes" aria-selected="true" data-view="gerentes">Gerentes</button>
+    <button class="tab" role="tab" id="tab-visitas" aria-selected="false" data-view="visitas">Visitas</button>
+  </div>
+
+  <!-- GERENTES -->
+  <main id="view-gerentes" class="grid">
+    <section class="card">
+      <h2 id="gTitle">Novo gerente</h2>
+      <form id="gForm" autocomplete="off">
+        <input type="hidden" id="gId">
+        <label for="gNome">Nome</label>
+        <input id="gNome" required placeholder="Nome completo">
+        <label for="gTel">Telefone</label>
+        <input id="gTel" required inputmode="tel" placeholder="(11) 99999-9999" maxlength="15">
+        <label for="gBanco">Banco</label>
+        <select id="gBanco" required>
+          <option value="">Selecione o banco</option>
+          <option>Caixa Econômica</option><option>Banco do Brasil</option><option>Itaú</option>
+          <option>Santander</option><option>Bradesco</option><option>Casa de Câmbio</option>
+        </select>
+        <div class="row">
+          <button class="btn primary" type="submit">Salvar gerente</button>
+          <button class="btn" type="button" id="gCancel" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Gerentes cadastrados</h2>
+      <div class="toolbar">
+        <input type="search" id="gBusca" placeholder="Buscar por nome ou telefone" aria-label="Buscar gerentes">
+        <select id="gFiltroBanco" aria-label="Filtrar por banco">
+          <option value="">Todos os bancos</option>
+          <option>Caixa Econômica</option><option>Banco do Brasil</option><option>Itaú</option>
+          <option>Santander</option><option>Bradesco</option><option>Casa de Câmbio</option>
+        </select>
+      </div>
+      <div class="list" id="gList"></div>
+    </section>
+  </main>
+  <!-- VISITAS -->
+  <main id="view-visitas" class="grid" hidden>
+    <section class="card">
+      <h2 id="vTitle">Nova visita</h2>
+      <form id="vForm" autocomplete="off">
+        <input type="hidden" id="vId">
+        <label for="vGerente">Gerente</label>
+        <select id="vGerente" required></select>
+        <label for="vData">Data</label>
+        <input type="date" id="vData" required>
+        <label for="vHora">Horário</label>
+        <input type="time" id="vHora">
+        <label for="vStatus">Status</label>
+        <select id="vStatus">
+          <option>Agendada</option><option>Realizada</option><option>Cancelada</option>
+        </select>
+        <label for="vObs">Observações</label>
+        <textarea id="vObs" placeholder="Assunto da visita, retorno, próximos passos"></textarea>
+        <div class="row">
+          <button class="btn primary" type="submit" id="vSave">Salvar visita</button>
+          <button class="btn" type="button" id="vCancel" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Agenda de visitas</h2>
+      <div class="toolbar">
+        <input type="search" id="vBusca" placeholder="Buscar por gerente ou observação" aria-label="Buscar visitas">
+        <select id="vFiltroStatus" aria-label="Filtrar por status">
+          <option value="">Todos os status</option><option>Agendada</option><option>Realizada</option><option>Cancelada</option>
+        </select>
+      </div>
+      <div class="list" id="vList"></div>
+    </section>
+  </main>
+
+</div>
+</div>
+
+<dialog id="dlg">
+  <p id="dlgMsg" style="margin-top:0"></p>
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn" id="dlgNo" type="button">Voltar</button>
+    <button class="btn primary" id="dlgYes" type="button">Excluir</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4"></script>
+<script>
+const $ = s => document.querySelector(s);
+const BANK_COLOR = {
+  "Caixa Econômica":"#0070af","Banco do Brasil":"#f9d400","Itaú":"#ec7000",
+  "Santander":"#ec0000","Bradesco":"#cc092f","Casa de Câmbio":"#1d9a5b"
+};
+let db = { gerentes: [], visitas: [] };
+
+/* ---------- Armazenamento ---------- */
+let me = null, sb;
+// >>> PREENCHA estas duas linhas com os dados do seu projeto Supabase <<<
+const SUPABASE_URL = "https://jdzzsxcrpcpgffomugss.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VOmyduiMfp1mbBUjsNnsbw_p5ldTzIX";
+
+function dbErr(error){
+  if(/JWT|expired|not authenticated/i.test(error.message)){ showAuth(); return new Error("Sessão expirada. Entre novamente."); }
+  return new Error(error.message);
+}
+// Traduz as operações do sistema para o banco de dados Supabase
+async function api(method, url, b){
+  const ok = r => { if(r.error) throw dbErr(r.error); return r.data; };
+  if(url === "/api/data"){
+    const [g, v] = await Promise.all([
+      sb.from("gerentes").select("id,nome,tel,banco"),
+      sb.from("visitas").select("id,gerente_id,data,hora,status,obs")
+    ]);
+    return { gerentes: ok(g), visitas: ok(v).map(x => ({ id: x.id, gerenteId: x.gerente_id, data: x.data, hora: x.hora || "", status: x.status, obs: x.obs || "" })) };
+  }
+  const id = url.split("/")[3];
+  if(url.startsWith("/api/gerentes"))
+    return ok(method === "DELETE" ? await sb.from("gerentes").delete().eq("id", id)
+      : await sb.from("gerentes").upsert({ id: b.id, nome: b.nome, tel: b.tel, banco: b.banco }));
+  if(url.startsWith("/api/visitas"))
+    return ok(method === "DELETE" ? await sb.from("visitas").delete().eq("id", id)
+      : await sb.from("visitas").upsert({ id: b.id, gerente_id: b.gerenteId, data: b.data, hora: b.hora, status: b.status, obs: b.obs }));
+}
+async function refresh(){ db = await api("GET", "/api/data"); renderAll(); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const ini = n => n.trim().split(/\s+/).slice(0,2).map(p => p[0]).join("").toUpperCase();
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
+const fmtDate = d => d ? d.split("-").reverse().join("/") : "";
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+function confirmBox(msg, label="Excluir"){
+  return new Promise(res => {
+    $("#dlgMsg").textContent = msg; $("#dlgYes").textContent = label;
+    const d = $("#dlg"); d.showModal();
+    const done = v => { d.close(); $("#dlgYes").onclick = $("#dlgNo").onclick = null; res(v); };
+    $("#dlgYes").onclick = () => done(true); $("#dlgNo").onclick = () => done(false);
+  });
+}
+
+/* ---------- Tema ---------- */
+function setTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("#themeBtn").textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo escuro";
+  try{ localStorage.setItem("gv_theme", t); }catch(e){}
+}
+(function(){
+  let t; try{ t = localStorage.getItem("gv_theme"); }catch(e){}
+  if(!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  setTheme(t);
+})();
+$("#themeBtn").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ---------- Abas ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b));
+  $("#view-visitas").hidden = b.dataset.view !== "visitas";
+  $("#view-gerentes").hidden = b.dataset.view !== "gerentes";
+});
+
+/* ---------- Gerentes ---------- */
+$("#gTel").addEventListener("input", e => {
+  let v = e.target.value.replace(/\D/g,"").slice(0,11);
+  if(v.length > 6) v = `(${v.slice(0,2)}) ${v.slice(2, v.length > 10 ? 7 : 6)}-${v.slice(v.length > 10 ? 7 : 6)}`;
+  else if(v.length > 2) v = `(${v.slice(0,2)}) ${v.slice(2)}`;
+  else if(v.length) v = `(${v}`;
+  e.target.value = v;
+});
+$("#gForm").onsubmit = async e => {
+  e.preventDefault();
+  const g = { id: $("#gId").value || uid(), nome: $("#gNome").value.trim(), tel: $("#gTel").value.trim(), banco: $("#gBanco").value };
+  if(!g.nome || !g.banco) return;
+  try{ await api("POST", "/api/gerentes", g); resetG(); await refresh(); toast("Gerente salvo."); }
+  catch(err){ toast(err.message); }
+};
+function resetG(){
+  $("#gForm").reset(); $("#gId").value = ""; $("#gTitle").textContent = "Novo gerente"; $("#gCancel").hidden = true;
+}
+$("#gCancel").onclick = resetG;
+function editG(id){
+  const g = db.gerentes.find(x => x.id === id); if(!g) return;
+  $("#gId").value = g.id; $("#gNome").value = g.nome; $("#gTel").value = g.tel; $("#gBanco").value = g.banco;
+  $("#gTitle").textContent = "Editar gerente"; $("#gCancel").hidden = false; $("#gNome").focus();
+}
+async function delG(id){
+  const n = db.visitas.filter(v => v.gerenteId === id).length;
+  const ok = await confirmBox(n ? `Excluir este gerente e suas ${n} visita(s)?` : "Excluir este gerente?");
+  if(!ok) return;
+  try{ await api("DELETE", "/api/gerentes/" + id); await refresh(); toast("Gerente excluído."); }
+  catch(err){ toast(err.message); }
+}
+function renderG(){
+  const q = $("#gBusca").value.toLowerCase(), b = $("#gFiltroBanco").value;
+  const rows = db.gerentes.filter(g => (!b || g.banco === b) && (g.nome + g.tel).toLowerCase().includes(q))
+    .sort((a,c) => a.nome.localeCompare(c.nome));
+  $("#gList").innerHTML = rows.length ? rows.map(g => {
+    const total = db.visitas.filter(v => v.gerenteId === g.id).length;
+    return `<div class="item" style="--bk:${BANK_COLOR[g.banco]}">
+      <span class="av">${ini(g.nome)}</span>
+      <div class="info"><div class="name">${esc(g.nome)}</div>
+      <div class="meta"><span class="dot" style="background:${BANK_COLOR[g.banco]}"></span>${esc(g.banco)} • ${esc(g.tel)} • ${total} visita(s)</div></div>
+      <div class="acts">
+        <button class="btn sm" data-a="visit" data-id="${g.id}">Agendar visita</button>
+        <button class="btn sm" data-a="edit" data-id="${g.id}">Editar</button>
+        <button class="btn sm danger" data-a="del" data-id="${g.id}">Excluir</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">Nenhum gerente encontrado. Cadastre o primeiro no formulário ao lado.</div>`;
+}
+$("#gList").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.a === "edit") editG(b.dataset.id);
+  if(b.dataset.a === "del") delG(b.dataset.id);
+  if(b.dataset.a === "visit"){
+    document.querySelector('[data-view="visitas"]').click();
+    $("#vGerente").value = b.dataset.id; $("#vData").focus();
+  }
+};
+["#gBusca","#gFiltroBanco"].forEach(s => $(s).addEventListener("input", renderG));
+
+/* ---------- Visitas ---------- */
+$("#vForm").onsubmit = async e => {
+  e.preventDefault();
+  if(!db.gerentes.length){ toast("Cadastre um gerente primeiro."); return; }
+  const v = {
+    id: $("#vId").value || uid(), gerenteId: $("#vGerente").value, data: $("#vData").value,
+    hora: $("#vHora").value, status: $("#vStatus").value, obs: $("#vObs").value.trim()
+  };
+  try{ await api("POST", "/api/visitas", v); resetV(); await refresh(); toast("Visita salva."); }
+  catch(err){ toast(err.message); }
+};
+function resetV(){
+  $("#vForm").reset(); $("#vId").value = ""; $("#vTitle").textContent = "Nova visita"; $("#vCancel").hidden = true;
+  $("#vData").value = today();
+}
+$("#vCancel").onclick = resetV;
+function editV(id){
+  const v = db.visitas.find(x => x.id === id); if(!v) return;
+  $("#vId").value = v.id; $("#vGerente").value = v.gerenteId; $("#vData").value = v.data;
+  $("#vHora").value = v.hora; $("#vStatus").value = v.status; $("#vObs").value = v.obs;
+  $("#vTitle").textContent = "Editar visita"; $("#vCancel").hidden = false; $("#vObs").focus();
+}
+async function delV(id){
+  if(!await confirmBox("Excluir esta visita?")) return;
+  try{ await api("DELETE", "/api/visitas/" + id); await refresh(); toast("Visita excluída."); }catch(err){ toast(err.message); }
+}
+async function markDone(id){
+  const v = db.visitas.find(x => x.id === id); if(!v) return;
+  try{ await api("POST", "/api/visitas", { ...v, status: "Realizada" }); await refresh(); toast("Visita marcada como realizada."); }
+  catch(err){ toast(err.message); }
+}
+function renderV(){
+  const q = $("#vBusca").value.toLowerCase(), s = $("#vFiltroStatus").value;
+  const rows = db.visitas.map(v => ({ v, g: db.gerentes.find(x => x.id === v.gerenteId) })).filter(x => x.g)
+    .filter(({v,g}) => (!s || v.status === s) && (g.nome + g.banco + v.obs).toLowerCase().includes(q))
+    .sort((a,b) => (b.v.data + b.v.hora).localeCompare(a.v.data + a.v.hora));
+  $("#vList").innerHTML = rows.length ? rows.map(({v,g}) => {
+    const late = v.status === "Agendada" && v.data < today();
+    const cls = late ? "atrasada" : v.status.toLowerCase();
+    return `<div class="item" style="--bk:${BANK_COLOR[g.banco]}"><span class="av">${ini(g.nome)}</span><div class="info">
+      <div class="name">${esc(g.nome)} <span class="badge ${cls}">${late ? "Atrasada" : v.status}</span></div>
+      <div class="meta"><span class="dot" style="background:${BANK_COLOR[g.banco]}"></span>${esc(g.banco)} • ${fmtDate(v.data)}${v.hora ? " às " + v.hora : ""} • ${esc(g.tel)}</div>
+      ${v.obs ? `<div class="note">${esc(v.obs)}</div>` : ""}</div>
+      <div class="acts">
+        ${v.status === "Agendada" ? `<button class="btn sm" data-a="done" data-id="${v.id}">Marcar realizada</button>` : ""}
+        <button class="btn sm" data-a="edit" data-id="${v.id}">Editar</button>
+        <button class="btn sm danger" data-a="del" data-id="${v.id}">Excluir</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">Nenhuma visita encontrada. Agende a primeira no formulário ao lado.</div>`;
+}
+$("#vList").onclick = e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.a === "edit") editV(b.dataset.id);
+  if(b.dataset.a === "del") delV(b.dataset.id);
+  if(b.dataset.a === "done") markDone(b.dataset.id);
+};
+["#vBusca","#vFiltroStatus"].forEach(s => $(s).addEventListener("input", renderV));
+
+/* ---------- Resumo e render ---------- */
+function renderStats(){
+  const mes = today().slice(0,7);
+  const ag = db.visitas.filter(v => v.status === "Agendada");
+  const cards = [
+    [db.gerentes.length, "Gerentes cadastrados"],
+    [ag.length, "Visitas agendadas"],
+    [ag.filter(v => v.data < today()).length, "Visitas atrasadas"],
+    [db.visitas.filter(v => v.status === "Realizada" && v.data.startsWith(mes)).length, "Realizadas no mês"]
+  ];
+  $("#stats").innerHTML = cards.map(([n,l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+}
+function renderSelect(){
+  const cur = $("#vGerente").value;
+  $("#vGerente").innerHTML = db.gerentes.length
+    ? db.gerentes.slice().sort((a,b) => a.nome.localeCompare(b.nome)).map(g => `<option value="${g.id}">${esc(g.nome)} — ${esc(g.banco)}</option>`).join("")
+    : `<option value="">Cadastre um gerente primeiro</option>`;
+  if(cur) $("#vGerente").value = cur;
+}
+function renderAll(){ renderStats(); renderSelect(); renderG(); renderV(); }
+
+/* ---------- Login (Supabase) ---------- */
+$("#authLogo").src = document.querySelector(".brand img").src;
+let recovering = /type=recovery/.test(location.hash);
+function showAuth(){
+  $("#app").hidden = true; $("#auth").hidden = false;
+  $("#authForm").hidden = false; $("#recForm").hidden = true; $("#aPass").value = "";
+}
+function showRec(){
+  $("#app").hidden = true; $("#auth").hidden = false;
+  $("#authForm").hidden = true; $("#recForm").hidden = false;
+  $("#recCancel").hidden = !me; $("#rPass").value = ""; $("#recErr").textContent = ""; $("#rPass").focus();
+}
+async function enter(user){
+  me = { username: user.email }; $("#whoami").textContent = user.email;
+  $("#auth").hidden = true; $("#app").hidden = false; $("#aUser").value = ""; $("#authErr").textContent = "";
+  document.querySelector('[data-view="gerentes"]').click();
+  resetV(); resetG();
+  try{ await refresh(); }catch(err){ toast(err.message); }
+}
+const msgAuth = m =>
+  /invalid login/i.test(m) ? "E-mail ou senha incorretos." :
+  /not confirmed/i.test(m) ? "Usuário ainda não confirmado. Confirme-o no painel do Supabase." :
+  /rate limit/i.test(m) ? "Muitas tentativas. Aguarde alguns minutos." : m;
+const semConfig = () => { if(sb) return false; $("#authErr").textContent = "Ainda não configurado: preencha SUPABASE_URL e SUPABASE_KEY no início do script do index.html, salve e atualize a página (Ctrl+F5)."; return true; };
+$("#authForm").onsubmit = async e => {
+  e.preventDefault(); if(semConfig()) return; $("#authErr").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#aUser").value.trim(), password: $("#aPass").value });
+  if(error) return $("#authErr").textContent = msgAuth(error.message);
+  await enter(data.user);
+};
+$("#forgotBtn").onclick = async () => {
+  if(semConfig()) return;
+  const email = $("#aUser").value.trim();
+  if(!email){ $("#authErr").textContent = "Digite seu e-mail no campo acima e clique de novo."; return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  $("#authErr").textContent = error ? msgAuth(error.message) : "";
+  toast(error ? "Não foi possível enviar o e-mail." : "Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha.");
+};
+$("#recForm").onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.updateUser({ password: $("#rPass").value });
+  if(error) return $("#recErr").textContent =
+    /different from the old/i.test(error.message) ? "Escolha uma senha diferente da atual." :
+    /session missing/i.test(error.message) ? "Link expirado. Peça um novo em “Esqueci minha senha”." : error.message;
+  toast("Senha alterada com sucesso.");
+  recovering = false; history.replaceState(null, "", location.pathname);
+  const { data } = await sb.auth.getSession();
+  data.session ? await enter(data.session.user) : showAuth();
+};
+$("#recCancel").onclick = () => { $("#auth").hidden = true; $("#app").hidden = false; };
+$("#pwBtn").onclick = showRec;
+$("#logoutBtn").onclick = async () => { await sb.auth.signOut(); location.reload(); };
+async function boot(){
+  try{
+    const url = SUPABASE_URL.trim(), key = SUPABASE_KEY.trim();
+    if(!window.supabase) throw new Error("Não foi possível carregar a biblioteca do Supabase. Verifique a conexão com a internet.");
+    if(/^COLE_/.test(url) || /^COLE_/.test(key)) throw new Error("Configure a URL e a chave do Supabase no início do script (arquivo index.html).");
+    if(/^sb_secret_/.test(key)) throw new Error("Você colou a chave SECRETA. Use a chave PUBLISHABLE (começa com sb_publishable_).");
+    if(!/^sb_publishable_|^eyJ/.test(key)) throw new Error("SUPABASE_KEY inválida. Use a chave publishable (sb_publishable_...).");
+    if(!/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(url)) throw new Error("SUPABASE_URL inválida. Use o formato https://xxxxxxxx.supabase.co");
+    sb = window.supabase.createClient(url, key, { auth: { flowType: "implicit" } });
+    sb.auth.onAuthStateChange(ev => { if(ev === "PASSWORD_RECOVERY"){ recovering = true; showRec(); } });
+    const { data } = await sb.auth.getSession();
+    if(recovering) return showRec();
+    if(/otp_expired|access_denied/.test(location.hash)){
+      history.replaceState(null, "", location.pathname); showAuth();
+      $("#authErr").textContent = "Link expirado ou inválido. Use “Esqueci minha senha” para receber outro."; return;
+    }
+    data.session ? await enter(data.session.user) : showAuth();
+  }catch(err){ showAuth(); $("#authErr").textContent = err.message; }
+}
+boot();
+</script>
+</body>
+</html>
